@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Event Directory & Feedback</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --star: #f59e0b;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --slate-bg: #f1f5f9;
+      --slate-text: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    a { color: var(--primary); text-decoration: none; cursor: pointer; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Nav */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-size: 14px;
+    }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .nav-btn {
+      border: 1px solid transparent; background: transparent;
+      padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: 500;
+      color: var(--muted); cursor: pointer;
+    }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none;
+      padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: #fff; color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      cursor: pointer;
+    }
+
+    .container { max-width: 1180px; margin: 28px auto; padding: 0 24px 60px; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--primary); text-transform: uppercase; }
+    h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; margin-top: 4px; }
+    .subtitle { color: var(--muted); font-size: 15px; margin-top: 4px; }
+
+    .header-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .semester-pill {
+      background: #fff; border: 1px solid var(--border); padding: 8px 14px;
+      border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--text);
+    }
+
+    /* Search & Chips */
+    .search-box {
+      margin-top: 20px; background: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 14px; display: flex; align-items: center; gap: 10px;
+    }
+    .search-box input { border: none; outline: none; width: 100%; font-size: 14px; background: transparent; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .chip {
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .section-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 24px 0 16px; gap: 12px; flex-wrap: wrap;
+    }
+    .count-badge {
+      background: var(--slate-bg); color: var(--slate-text);
+      font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; margin-left: 8px;
+    }
+    select {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 12px; font-size: 13px; color: var(--text); cursor: pointer;
+    }
+
+    /* Directory Grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 960px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .cat-tag {
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 6px;
+    }
+    .status-pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+    .status-Upcoming { background: var(--primary-soft); color: var(--primary); }
+    .status-Ongoing { background: var(--amber-bg); color: var(--amber-text); }
+    .status-Completed { background: var(--green-bg); color: var(--green-text); }
+    .card h3 { font-size: 18px; font-weight: 700; margin-top: 10px; }
+    .card p.desc { color: var(--muted); font-size: 13.5px; margin-top: 6px; }
+    .meta-list { margin-top: 12px; font-size: 13px; color: var(--muted); display: grid; gap: 5px; }
+    .card-footer {
+      border-top: 1px solid var(--border); padding-top: 12px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+    }
+    .rating-inline { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+    .rating-inline strong { color: var(--text); }
+    .link-btn {
+      background: var(--primary-soft); color: var(--primary); border: none;
+      padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .footnote { margin-top: 16px; font-size: 12px; color: var(--muted); }
+
+    /* Details & Feedback View */
+    .details-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; margin-top: 16px; align-items: start; }
+    @media (max-width: 880px) { .details-layout { grid-template-columns: 1fr; } }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .meta-label { font-size: 12px; color: var(--muted); }
+    .meta-val { font-size: 14px; font-weight: 600; margin-top: 2px; }
+    .summary-box {
+      background: var(--primary-soft); border-radius: 10px; padding: 14px 18px;
+      display: flex; align-items: center; gap: 16px; margin: 14px 0 18px;
+    }
+    .big-score { font-size: 28px; font-weight: 800; color: var(--primary); }
+    .review-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fff; }
+    .review-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+
+    /* Feedback Form */
+    .stars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 8px 0 4px; }
+    .star-btn {
+      border: 1px solid var(--border); background: #fff; border-radius: 8px;
+      padding: 10px 0; font-size: 18px; color: #cbd5e1; cursor: pointer;
+    }
+    .star-btn.active { color: var(--star); border-color: #fde68a; background: #fffbeb; }
+    .form-group { margin-top: 14px; }
+    .form-label-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"], textarea, select.field {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-size: 14px; color: var(--text); background: #fff;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+
+    /* Dashboard */
+    .kpi-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+    @media (max-width: 900px) { .kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; justify-content: space-between; align-items: center; }
+    .kpi-num { font-size: 28px; font-weight: 800; margin-top: 4px; }
+    .kpi-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-size: 16px; }
+
+    .table-wrap { overflow-x: auto; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th { text-align: left; color: var(--muted); font-size: 12px; font-weight: 600; padding: 12px 10px; border-bottom: 1px solid var(--border); }
+    td { padding: 14px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .sub-muted { font-size: 12px; color: var(--muted); }
+    .action-btns { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border);
+      background: #fff; cursor: pointer; font-size: 13px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 540px;
+      padding: 24px; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto;
+    }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <span id="brandTitle">Campus Event Directory</span>
+    </div>
+    <div class="nav-right">
+      <button class="nav-btn active" id="navDirectory" onclick="showView('directory')">Events Directory</button>
+      <button class="nav-btn" id="navDashboard" onclick="showView('dashboard')">Organizer Dashboard</button>
+      <button class="btn-primary" onclick="openEventModal()">+ Create Event</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: EVENT DIRECTORY -->
+  <main class="container" id="viewDirectory">
+    <div class="header-row">
+      <div>
+        <div class="eyebrow">CAMPUS LIFE</div>
+        <h1>Event directory</h1>
+        <p class="subtitle">Discover what's happening on campus and share feedback on the events you attend.</p>
+      </div>
+      <div class="semester-pill">📅 Fall semester 2026</div>
+    </div>
+
+    <div class="search-box">
+      <span>🔍</span>
+      <input id="dirSearch" type="text" placeholder="Search campus events, venues, or organizers..." oninput="loadDirectory()" />
+    </div>
+
+    <div class="chips" id="filterChips"></div>
+
+    <div class="section-bar">
+      <div>
+        <strong style="font-size:18px;">All events</strong>
+        <span class="count-badge" id="dirCount">0 events</span>
+      </div>
+      <select id="dirSort" onchange="loadDirectory()">
+        <option value="upcoming_first">Upcoming first</option>
+        <option value="highest_rated">Highest rated</option>
+        <option value="most_reviews">Most reviews</option>
+      </select>
+    </div>
+
+    <div class="grid-3" id="eventsGrid"></div>
+    <p class="footnote">ⓘ Ratings for upcoming events are from previous editions.</p>
+  </main>
+
+  <!-- VIEW 2: EVENT DETAILS & FEEDBACK -->
+  <main class="container hidden" id="viewDetails">
+    <a onclick="showView('directory')">← Back to Event Directory</a>
+    <div class="details-layout" id="detailsContent"></div>
+  </main>
+
+  <!-- VIEW 3: ORGANIZER DASHBOARD -->
+  <main class="container hidden" id="viewDashboard">
+    <div class="header-row">
+      <div>
+        <div class="eyebrow">ORGANIZER WORKSPACE</div>
+        <h1>Organizer Event & Feedback Dashboard</h1>
+        <p class="subtitle">Manage campus events and keep track of attendee feedback.</p>
+      </div>
+      <button class="btn-primary" onclick="openEventModal()">+ Add New Event</button>
+    </div>
+
+    <div class="kpi-4">
+      <div class="kpi-card">
+        <div>
+          <div class="meta-label">Total Campus Events</div>
+          <div class="kpi-num" id="kpiTotal">0</div>
+        </div>
+        <div class="kpi-icon">📅</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="meta-label">Upcoming Events</div>
+          <div class="kpi-num" id="kpiUpcoming">0</div>
+        </div>
+        <div class="kpi-icon">🕒</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="meta-label">Total Feedback Submitted</div>
+          <div class="kpi-num" id="kpiFeedback">0</div>
+        </div>
+        <div class="kpi-icon">💬</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="meta-label">Overall Event Rating</div>
+          <div class="kpi-num" id="kpiAvg">0.0 <span style="color:var(--star);font-size:20px;">★</span></div>
+        </div>
+        <div class="kpi-icon">☆</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <div class="section-bar" style="margin:0 0 8px;">
+        <div>
+          <strong style="font-size:18px;">Manage Campus Events</strong>
+          <p class="sub-muted">Browse events, update details, and review feedback.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input id="dashSearch" type="text" placeholder="Search events..." style="width:210px;" oninput="loadDashboard()" />
+          <select id="dashStatus" onchange="loadDashboard()">
+            <option value="All statuses">All statuses</option>
+            <option value="Upcoming">Upcoming</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Event Name & Category</th>
+              <th>Date & Venue</th>
+              <th>Status</th>
+              <th>Average Star Rating</th>
+              <th>Feedback Count</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="dashTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- CREATE / EDIT EVENT MODAL -->
+  <div class="modal-backdrop" id="eventModal">
+    <div class="modal">
+      <h2 id="modalTitle" style="font-size:20px;margin-bottom:12px;">Create Event</h2>
+      <form onsubmit="saveEvent(event)">
+        <input type="hidden" id="evId" />
+        <div class="form-group">
+          <div class="form-label-row"><label>Event Title</label></div>
+          <input id="evTitle" type="text" required placeholder="e.g. Campus Hackathon 2026" />
+        </div>
+        <div class="form-group">
+          <div class="form-label-row"><label>Description</label></div>
+          <textarea id="evDesc" required placeholder="Short summary of the event..."></textarea>
+        </div>
+        <div class="modal-grid">
+          <div class="form-group">
+            <div class="form-label-row"><label>Category</label></div>
+            <select id="evCategory" class="field">
+              <option>Academic</option>
+              <option>Org Fair</option>
+              <option>Career</option>
+              <option>Workshop</option>
+              <option>Arts & Culture</option>
+              <option>Leadership</option>
+              <option>Health & Wellness</option>
+              <option>Volunteering</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label-row"><label>Status</label></div>
+            <select id="evStatus" class="field">
+              <option>Upcoming</option>
+              <option>Ongoing</option>
+              <option>Completed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label-row"><label>Date</label></div>
+            <input id="evDate" type="text" required placeholder="e.g. Oct 28, 2026" />
+          </div>
+          <div class="form-group">
+            <div class="form-label-row"><label>Time</label></div>
+            <input id="evTime" type="text" required placeholder="e.g. 1:00 PM - 5:00 PM" />
+          </div>
+          <div class="form-group">
+            <div class="form-label-row"><label>Venue</label></div>
+            <input id="evVenue" type="text" required placeholder="e.g. Student Center, Hall B" />
+          </div>
+          <div class="form-group">
+            <div class="form-label-row"><label>Organizer</label></div>
+            <input id="evOrganizer" type="text" required placeholder="e.g. College of Computing" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" onclick="closeEventModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const FILTERS = ["All Events", "Upcoming", "Ongoing", "Completed", "Academic", "Org Fair", "Career", "Workshop"];
+    let activeFilter = "All Events";
+    let selectedRating = 0;
+
+    function initChips() {
+      const wrap = document.getElementById("filterChips");
+      wrap.innerHTML = FILTERS.map(f =>
+        `<button class="chip ${f === activeFilter ? "active" : ""}" onclick="selectFilter('${f}')">${f}</button>`
+      ).join("");
+    }
+
+    function selectFilter(f) {
+      activeFilter = f;
+      initChips();
+      loadDirectory();
+    }
+
+    function showView(view) {
+      document.getElementById("viewDirectory").classList.toggle("hidden", view !== "directory");
+      document.getElementById("viewDetails").classList.toggle("hidden", view !== "details");
+      document.getElementById("viewDashboard").classList.toggle("hidden", view !== "dashboard");
+
+      document.getElementById("navDirectory").classList.toggle("active", view === "directory");
+      document.getElementById("navDashboard").classList.toggle("active", view === "dashboard");
+
+      if (view === "directory") loadDirectory();
+      if (view === "dashboard") loadDashboard();
+    }
+
+    function starsText(count) {
+      return "★".repeat(count) + "☆".repeat(Math.max(0, 5 - count));
+    }
+
+    async function loadDirectory() {
+      const search = encodeURIComponent(document.getElementById("dirSearch").value);
+      const filter = encodeURIComponent(activeFilter);
+      const sort = encodeURIComponent(document.getElementById("dirSort").value);
+
+      const res = await fetch(`/api/events?search=${search}&filter=${filter}&sort=${sort}`);
+      const events = await res.json();
+
+      document.getElementById("dirCount").textContent = `${events.length} events`;
+      const grid = document.getElementById("eventsGrid");
+
+      if (!events.length) {
+        grid.innerHTML = `<div class="card"><p class="desc">No campus events match your current filter.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = events.map(ev => `
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="cat-tag">${ev.category}</span>
+              <span class="status-pill status-${ev.status}">• ${ev.status}</span>
+            </div>
+            <h3>${ev.title}</h3>
+            <p class="desc">${ev.description}</p>
+            <div class="meta-list">
+              <div>📅 ${ev.dateText} · ${ev.timeText}</div>
+              <div>📍 ${ev.venue}</div>
+              <div>🏷️ ${ev.organizer}</div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="rating-inline">
+              <span style="color:var(--star);">★</span>
+              <strong>${ev.feedbackCount > 0 ? ev.averageRating.toFixed(1) : "—"}</strong>
+              <span>(${ev.feedbackCount} reviews)</span>
+            </div>
+            <button class="link-btn" onclick="openEventDetails('${ev.id}')">View Details & Feedback →</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    async function openEventDetails(id) {
+      selectedRating = 0;
+      const res = await fetch(`/api/events/${id}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      const ev = data.event;
+      const feedbacks = data.feedbacks || [];
+
+      document.getElementById("detailsContent").innerHTML = `
+        <div>
+          <div class="card">
+            <div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="eyebrow">EVENT OVERVIEW</span>
+                <span class="status-pill status-${ev.status}">✓ ${ev.status}</span>
+              </div>
+              <h1 style="font-size:26px;margin-top:8px;">${ev.title}</h1>
+              <p class="desc" style="font-size:14.5px;margin-top:10px;">${ev.description}</p>
+              <div class="meta-grid">
+                <div><div class="meta-label">Date</div><div class="meta-val">${ev.dateText}</div></div>
+                <div><div class="meta-label">Time</div><div class="meta-val">${ev.timeText}</div></div>
+                <div><div class="meta-label">Venue</div><div class="meta-val">${ev.venue}</div></div>
+                <div><div class="meta-label">Organizer</div><div class="meta-val">${ev.organizer}</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <h2 style="font-size:20px;">Attendee Reviews (${ev.feedbackCount})</h2>
+            <div class="summary-box">
+              <div class="big-score">${ev.feedbackCount > 0 ? ev.averageRating.toFixed(1) : "—"}</div>
+              <div>
+                <div style="color:var(--star);font-size:16px;">${starsText(Math.round(ev.averageRating))} <strong>${ev.averageRating.toFixed(1)} out of 5 stars</strong></div>
+                <div class="sub-muted">Based on ${ev.feedbackCount} attendee reviews</div>
+              </div>
+            </div>
+            ${feedbacks.length ? feedbacks.map(f => `
+              <div class="review-item">
+                <div class="review-top">
+                  <div><strong>${f.reviewerName}</strong> <span style="color:var(--star);margin-left:6px;">${starsText(f.rating)}</span></div>
+                  <span class="sub-muted">${new Date(f.createdAt).toLocaleDateString()}</span>
+                </div>
+                <p style="font-size:13.5px;color:#334155;">${f.comment}</p>
+              </div>
+            `).join("") : `<p class="sub-muted">No reviews yet. Be the first to rate this event!</p>`}
+          </div>
+        </div>
+
+        <div class="card" style="border-top:4px solid var(--primary);">
+          <h2 style="font-size:20px;">Rate This Event</h2>
+          <p class="sub-muted">Help shape future campus events.</p>
+
+          <form onsubmit="submitFeedback(event, '${ev.id}')">
+            <div class="form-group">
+              <div class="form-label-row">
+                <span>Overall rating</span>
+                <span class="sub-muted" id="ratingHint">Select a rating</span>
+              </div>
+              <div class="stars" id="starPicker">
+                ${[1,2,3,4,5].map(n => `<button type="button" class="star-btn" onclick="pickStar(${n})">★</button>`).join("")}
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:4px;">
+                <span>Poor</span><span>Excellent</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="form-label-row">
+                <label for="fbName">Name / Student ID</label>
+                <label style="font-weight:400;cursor:pointer;">
+                  <input type="checkbox" id="fbAnon" onchange="toggleAnon()" /> Anonymous
+                </label>
+              </div>
+              <input id="fbName" type="text" placeholder="Enter your name or student ID" />
+            </div>
+
+            <div class="form-group">
+              <div class="form-label-row"><label for="fbComment">Comment</label></div>
+              <textarea id="fbComment" required placeholder="What worked well? What could be better?"></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width:100%;margin-top:16px;">Submit Feedback</button>
+          </form>
+        </div>
+      `;
+
+      showView("details");
+    }
+
+    function pickStar(n) {
+      selectedRating = n;
+      document.querySelectorAll("#starPicker .star-btn").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx < n);
+      });
+      document.getElementById("ratingHint").textContent = `${n} of 5 stars`;
+    }
+
+    function toggleAnon() {
+      const anon = document.getElementById("fbAnon").checked;
+      const input = document.getElementById("fbName");
+      input.disabled = anon;
+      if (anon) input.value = "";
+    }
+
+    async function submitFeedback(e, eventId) {
+      e.preventDefault();
+      if (selectedRating < 1) {
+        alert("Please select a star rating from 1 to 5.");
+        return;
+      }
+      const payload = {
+        rating: selectedRating,
+        isAnonymous: document.getElementById("fbAnon").checked,
+        reviewerName: document.getElementById("fbName").value,
+        comment: document.getElementById("fbComment").value
+      };
+
+      const res = await fetch(`/api/events/${eventId}/feedback`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        openEventDetails(eventId);
+      }
+    }
+
+    async function loadDashboard() {
+      const search = encodeURIComponent(document.getElementById("dashSearch").value);
+      const status = encodeURIComponent(document.getElementById("dashStatus").value);
+
+      const res = await fetch(`/api/dashboard?search=${search}&status=${status}`);
+      const stats = await res.json();
+
+      document.getElementById("kpiTotal").textContent = stats.totalEvents;
+      document.getElementById("kpiUpcoming").textContent = stats.upcomingEvents;
+      document.getElementById("kpiFeedback").textContent = stats.totalFeedbackSubmitted;
+      document.getElementById("kpiAvg").innerHTML = `${stats.overallEventRating.toFixed(1)} <span style="color:var(--star);font-size:20px;">★</span>`;
+
+      document.getElementById("dashTableBody").innerHTML = stats.events.map(ev => `
+        <tr>
+          <td>
+            <strong>${ev.title}</strong>
+            <div class="sub-muted">${ev.category}</div>
+          </td>
+          <td>
+            <strong>${ev.dateText}</strong>
+            <div class="sub-muted">${ev.venue}</div>
+          </td>
+          <td><span class="status-pill status-${ev.status}">• ${ev.status}</span></td>
+          <td>${ev.feedbackCount > 0 ? `<span style="color:var(--star);">★</span> <strong>${ev.averageRating.toFixed(1)}</strong>` : "—"}</td>
+          <td>${ev.feedbackCount}</td>
+          <td>
+            <div class="action-btns">
+              <button class="icon-btn" title="View & Feedback" onclick="openEventDetails('${ev.id}')">💬</button>
+              <button class="icon-btn" title="Edit Event" onclick='editEvent(${JSON.stringify(ev)})'>✏️</button>
+              <button class="icon-btn" title="Delete Event" onclick="deleteEvent('${ev.id}')">🗑️</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function openEventModal() {
+      document.getElementById("modalTitle").textContent = "Create Event";
+      document.getElementById("evId").value = "";
+      document.getElementById("evTitle").value = "";
+      document.getElementById("evDesc").value = "";
+      document.getElementById("evCategory").value = "Academic";
+      document.getElementById("evStatus").value = "Upcoming";
+      document.getElementById("evDate").value = "";
+      document.getElementById("evTime").value = "";
+      document.getElementById("evVenue").value = "";
+      document.getElementById("evOrganizer").value = "";
+      document.getElementById("eventModal").classList.add("open");
+    }
+
+    function editEvent(ev) {
+      document.getElementById("modalTitle").textContent = "Edit Event";
+      document.getElementById("evId").value = ev.id;
+      document.getElementById("evTitle").value = ev.title;
+      document.getElementById("evDesc").value = ev.description;
+      document.getElementById("evCategory").value = ev.category;
+      document.getElementById("evStatus").value = ev.status;
+      document.getElementById("evDate").value = ev.dateText;
+      document.getElementById("evTime").value = ev.timeText;
+      document.getElementById("evVenue").value = ev.venue;
+      document.getElementById("evOrganizer").value = ev.organizer;
+      document.getElementById("eventModal").classList.add("open");
+    }
+
+    function closeEventModal() {
+      document.getElementById("eventModal").classList.remove("open");
+    }
+
+    async function saveEvent(e) {
+      e.preventDefault();
+      const id = document.getElementById("evId").value;
+      const payload = {
+        title: document.getElementById("evTitle").value,
+        description: document.getElementById("evDesc").value,
+        category: document.getElementById("evCategory").value,
+        status: document.getElementById("evStatus").value,
+        dateText: document.getElementById("evDate").value,
+        timeText: document.getElementById("evTime").value,
+        venue: document.getElementById("evVenue").value,
+        organizer: document.getElementById("evOrganizer").value
+      };
+
+      const url = id ? `/api/events/${id}` : "/api/events";
+      const method = id ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        closeEventModal();
+        loadDirectory();
+        if (!document.getElementById("viewDashboard").classList.contains("hidden")) {
+          loadDashboard();
+        }
+      }
+    }
+
+    async function deleteEvent(id) {
+      if (!confirm("Delete this event and all its feedback?")) return;
+      const res = await fetch(`/api/events/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        loadDashboard();
+        loadDirectory();
+      }
+    }
+
+    initChips();
+    loadDirectory();
+  </script>
+</body>
+</html>
